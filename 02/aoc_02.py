@@ -30,11 +30,36 @@ def run_part2(input_file: str):
     translater = {'r': 1, 'o': 2, 'y': 3, 'g': 4, 'b': 5, 'v': 6}
     program = np.asarray([int(translater[i]) for i in program])
     available = np.unique_counts(program)
-    # best option: same or reverse order (max dist in the cycle)
-    # duplicates are filled (cycle distance 6)
-    base_dist = (available.counts - 1).sum()*6      # all in-between
-    return 0
+    # get the order of the different instructions
+    spacing_dist = 0
+    best_values = []
+    left = list(available.values)
+    prev_val = 1    # start symbol
+    while len(left) > 0:
+        prev_val, dist = find_best(prev_val, left)
+        left.remove(prev_val)
+        best_values.append(prev_val)
+        spacing_dist += dist
+    # fill with instruction duplications
+    base_dist = (available.counts - 1).sum()*6      # all in-between same instruction
+    return base_dist + spacing_dist
+
+def find_best(prev_val, options):
+    best_score = 0
+    best_val = 0
+    for o in options:
+        if o < prev_val:
+            dist = 6 - prev_val + o
+        elif o > prev_val:
+            dist = o - prev_val
+        else:
+            dist = 6
+        if dist > best_score:
+            best_score = dist
+            best_val = o
+    return best_val, best_score
+
 
 if __name__ == '__main__':
     print(f'Solution to task 2.1 is {run_part1(input_file="aoc_02_input.txt")}')
-    print(f'Solution to task 2.2 is {run_part2(input_file="aoc_02_example.txt")}')
+    print(f'Solution to task 2.2 is {run_part2(input_file="aoc_02_input.txt")}')
