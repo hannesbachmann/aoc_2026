@@ -103,5 +103,5 @@ def check_col_same(matrix):
 
 
 if __name__ == '__main__':
-    # print(f'Solution to task 4.1 is {run_part1(input_file="aoc_04_input.txt")}')
+    print(f'Solution to task 4.1 is {run_part1(input_file="aoc_04_input.txt")}')
     print(f'Solution to task 4.2 is {run_part2(input_file="aoc_04_input.txt")}')
