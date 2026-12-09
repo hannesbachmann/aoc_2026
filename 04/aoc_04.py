@@ -1,10 +1,19 @@
 """ AOC 2026 day 4 """
 from itertools import product, cycle, islice
 import numpy as np
+import math
+from numba import njit
 
 def input_reader(file_name: str):
     with open(file_name, 'r', encoding='utf-8') as f:
         return [l.replace('\n', '') for l in f.readlines()]
+
+def flatten_reduce(matrix):
+    list = []
+    for row in matrix:
+        for col in row:
+            list.append(col)
+    return list
 
 def run_part1(input_file: str):
     data = input_reader(input_file)
@@ -55,8 +64,44 @@ def run_part1(input_file: str):
     return sum(lengths)
 
 def run_part2(input_file: str):
+    data = input_reader(input_file)
+    translater = {'?': 0, 'r': 1, 'o': 2, 'y': 3, 'g': 4, 'b': 5, 'v': 6}
+    # delete trailing ? symbols
+    sequences = [np.asarray([translater[i] for i in row]) for row in data]
+    long_seq = np.asarray(flatten_reduce(sequences))
+    """Notes:
+    - trailing ? can be pruned
+    - max length: first character to last non ?
+    - min length: len(unique characters in seq)
+    - - - - - - - - - - - - - - - - - - - - - - - -
+    - generated seq grows up to o. seq length
+    - pad original seq with zeros to match multiple of generated seq length
+    - split o. seq into segments of length g. seq, generates matrix of shape (o_seq//g_seq+1, g_seq) 
+    - test for each column in the matrix, if all values are equal in that column, excluding zeros e.g. np.unique = 0, x or x
+    """
+    for l in range(1, len(long_seq), 1):
+        # pad to a multiple of shifting seq
+        padded = np.pad(long_seq, pad_width=(0, l - (len(long_seq) % l)), mode='constant', constant_values=0)        # split array into sequences of shifting seq length
+        # split into generated seq
+        split = np.reshape(padded, shape=(math.ceil(len(padded)/l), l))
+        # check columns
+        if check_col_same(split) == 1:
+            return l
     return 0
 
+# @njit(cache=True)
+def check_col_same(matrix):
+    for i in range(matrix.shape[1]):
+        elem = np.unique(matrix[:, i])
+        if len(elem) == 1:
+            continue
+        elif len(elem) == 2 and 0 in elem:
+            continue
+        else:
+            return 0
+    return 1
+
+
 if __name__ == '__main__':
-    print(f'Solution to task 4.1 is {run_part1(input_file="aoc_04_input.txt")}')
+    # print(f'Solution to task 4.1 is {run_part1(input_file="aoc_04_input.txt")}')
     print(f'Solution to task 4.2 is {run_part2(input_file="aoc_04_input.txt")}')
