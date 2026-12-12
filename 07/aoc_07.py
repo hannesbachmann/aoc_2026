@@ -105,13 +105,6 @@ def build_grid(abs_pos, rel_pos, between, expand, nodes):
                     #nodes.remove(n)
                     cn.add(n)
             for a, b, c in between:
-                if a == n:
-                    for d, e, (rx, ry) in rel_pos:
-                        if d == a and e == b:
-                            if rx == 0 and c in cn:
-                                print('~~')
-                            if ry == 0 and c in cn:
-                                print('~~')
                 if a == n and b in cn and c in cn:
                     t1_pos = abs_pos[b]
                     t2_pos = abs_pos[c]
@@ -119,13 +112,6 @@ def build_grid(abs_pos, rel_pos, between, expand, nodes):
                     #nodes.remove(n)
                     cn.add(n)
             for a, b, c in expand:
-                if a == n:
-                    for d, e, (rx, ry) in rel_pos:
-                        if d == a and e == b:
-                            if rx == 0 and c in cn:
-                                print('~~')
-                            if ry == 0 and c in cn:
-                                print('~~')
                 if a == n and b in cn and c in cn:
                     t1_pos = abs_pos[b]
                     t2_pos = abs_pos[c]
