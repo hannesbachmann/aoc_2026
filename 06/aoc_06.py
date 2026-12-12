@@ -1,4 +1,4 @@
-""" AOC 2026 day 1 """
+""" AOC 2026 day 6 """
 import numpy as np
 import networkx as nx
 
