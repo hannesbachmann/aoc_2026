@@ -18,8 +18,8 @@ def run_part1(input_file: str):
     -- Z is between X and Y -> location Z is at position ((X_x + Y_x)//2, (X_y + Y_y)//2)
     - where to find SHOVEL?
     """
-    #global rel_pos
-    #global between
+    global rel_pos
+    global between
     global known_pos
     known_pos = {rule[0]: [int(rule[-1].split(',')[0]), int(rule[-1].split(',')[1])] for rule in data_sep if 'at' in rule}
     rel_pos = {rule[0]: [rule[-1], [int(rule[2].split(',')[0]), int(rule[2].split(',')[1])]] for rule in data_sep if 'from' in rule}
@@ -162,5 +162,5 @@ def resolve_pos(symbol, rel_pos, between, expand):
     return None
 
 if __name__ == '__main__':
-    #print(f'Solution to task 7.1 is {run_part1(input_file="aoc_07_input.txt")}')
-    print(f'Solution to task 7.2 is {run_part2(input_file="aoc_07_input.txt")}')
+    print(f'Solution to task 7.1 is {run_part1(input_file="aoc_07_input.txt")}')
+    #print(f'Solution to task 7.2 is {run_part2(input_file="aoc_07_input.txt")}')
