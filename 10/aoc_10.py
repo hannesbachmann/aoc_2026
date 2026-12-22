@@ -1,6 +1,11 @@
 """ AOC 2026 day 10 """
 import numpy as np
 import networkx as nx
+import matplotlib.pyplot as plt
+import copy
+import sys
+
+sys.setrecursionlimit(10**6)
 
 
 def input_reader(file_name: str):
@@ -65,6 +70,87 @@ def draw_graph(G):
     nx.draw(G)
     plt.show()
 
+def convert_to_image(fields1, r_pos):
+    translater = {'#': 0, '@': 1, 'S': 2, '.': 3}
+    h, w = fields1[0].shape
+    np_field = np.zeros(shape=(len(fields1), h, w))
+    for i in range(len(fields1)):
+        for j in range(len(fields1[i])):
+            for k in range(len(fields1[i][j])):
+                if r_pos[i][0] == j and r_pos[i][1] == k:
+                    np_field[i, j, k] = 1
+                else:
+                    np_field[i, j, k] = translater[fields1[i][j][k]]
+    fig, axs = plt.subplots(nrows=1, ncols=len(fields1))
+    for i in range(len(fields1)):
+        axs[i].imshow(np_field[i], cmap='gray')
+    plt.show(block=True)
+    pass
+sw = [1000, 1000]
+res_sw = [1]
+
+def rec_walk(fields, r_pos, configs, l):
+    #convert_to_image([f for f in fields.copy()], r_pos)
+    # execute movement
+    if l > sw[0] or l > 28:
+        # print(sw[0], 'break')
+        return None
+    if all([fields[i][r_pos[i][0], r_pos[i][1]] == 'S' for i in range(len(fields))]):
+        # path found
+        if l < sw[0]:
+            sw[0] = l
+            print(sw[0], 'better')
+        print(sw[0], 'found')
+        return None
+    # select new direction
+    tmp_rpos = copy.deepcopy(r_pos)
+    if any([fields[i][r_pos[i][0], r_pos[i][1] + 1] != '#' for i in range(len(fields))]):
+        for i in range(len(fields)):
+            if fields[i][r_pos[i][0], r_pos[i][1] + 1] != '#':
+                tmp_rpos[i][1] = r_pos[i][1] + 1
+        string_pos = ','.join([str(tmp_rpos[i]) for i in range(len(fields))])
+        if string_pos not in configs:
+            # don't explore this branch further, already explored
+            rconfigs = configs.copy()
+            rconfigs.append(string_pos)
+            res = rec_walk(fields, tmp_rpos, rconfigs, l + 1)
+    tmp_rpos = copy.deepcopy(r_pos)
+    if any([fields[i][r_pos[i][0] + 1, r_pos[i][1]] != '#' for i in range(len(fields))]):
+        for i in range(len(fields)):
+            if fields[i][r_pos[i][0] + 1, r_pos[i][1]] != '#':
+                tmp_rpos[i][0] = r_pos[i][0] + 1
+        string_pos = ','.join([str(tmp_rpos[i]) for i in range(len(fields))])
+        if string_pos not in configs:
+            # don't explore this branch further, already explored
+            rconfigs = configs.copy()
+            rconfigs.append(string_pos)
+            res = rec_walk(fields, tmp_rpos, rconfigs, l + 1)
+    tmp_rpos = copy.deepcopy(r_pos)
+    if any([fields[i][r_pos[i][0], r_pos[i][1] - 1] != '#' for i in range(len(fields))]):
+        for i in range(len(fields)):
+            if fields[i][r_pos[i][0], r_pos[i][1] - 1] != '#':
+                tmp_rpos[i][1] = r_pos[i][1] - 1
+        string_pos = ','.join([str(tmp_rpos[i]) for i in range(len(fields))])
+        if string_pos not in configs:
+            # don't explore this branch further, already explored
+            rconfigs = configs.copy()
+            rconfigs.append(string_pos)
+            res = rec_walk(fields, tmp_rpos, rconfigs, l + 1)
+    tmp_rpos = copy.deepcopy(r_pos)
+    if any([fields[i][r_pos[i][0] - 1, r_pos[i][1]] != '#' for i in range(len(fields))]):
+        for i in range(len(fields)):
+            if fields[i][r_pos[i][0] - 1, r_pos[i][1]] != '#':
+                tmp_rpos[i][0] = r_pos[i][0] - 1
+        string_pos = ','.join([str(tmp_rpos[i]) for i in range(len(fields))])
+        if string_pos not in configs:
+            # don't explore this branch further, already explored
+            rconfigs = configs.copy()
+            rconfigs.append(string_pos)
+            res = rec_walk(fields, tmp_rpos, rconfigs, l + 1)
+    #convert_to_image([f for f in fields.copy()], r_pos)
+    # explore next direction
+    return None
+
 def run_part2(input_file: str):
     data = input_reader(input_file)
     # plit into field matrices
@@ -84,72 +170,16 @@ def run_part2(input_file: str):
                 r_fields[i].append(np.asarray([[c for c in r] for r in field[:, start:j+1]]))
                 start = j
     path_lengths = []
-    sw = [1000, 1000]
     for j in range(len(r_fields)):
         # first split
-        fields = r_fields[j]
-        # ----------------------------------------------------------
-        def rec_walk(r_pos, configs, l):
-            # execute movement
-            if all([fields[i][r_pos[i][0], r_pos[i][1]] == 'S' for i in range(len(fields))]):
-                # path found
-                if l < sw[0]:
-                    sw[0] = l
-                return None
-            # select new direction
-            if any([fields[i][r_pos[i][0], r_pos[i][1] + 1] != '#' for i in range(len(fields))]):
-                for i in range(len(fields)):
-                    if fields[i][r_pos[i][0], r_pos[i][1] + 1] != '#':
-                        r_pos[i][1] += 1
-                string_pos = ','.join([str(r_pos[i]) for i in range(len(fields))])+'R'
-                if string_pos not in configs:
-                    # don't explore this branch further, already explored
-                    rconfigs = configs.copy()
-                    rconfigs.append(string_pos)
-                    res = rec_walk(r_pos, rconfigs, l+1)
-            if any([fields[i][r_pos[i][0]+1, r_pos[i][1]] != '#' for i in range(len(fields))]):
-                for i in range(len(fields)):
-                    if fields[i][r_pos[i][0] + 1, r_pos[i][1]] != '#':
-                        r_pos[i][0] += 1
-                string_pos = ','.join([str(r_pos[i]) for i in range(len(fields))])+'D'
-                if string_pos not in configs:
-                    # don't explore this branch further, already explored
-                    rconfigs = configs.copy()
-                    rconfigs.append(string_pos)
-                    res = rec_walk(r_pos, rconfigs, l + 1)
-            if any([fields[i][r_pos[i][0], r_pos[i][1] - 1] != '#' for i in range(len(fields))]):
-                for i in range(len(fields)):
-                    if fields[i][r_pos[i][0], r_pos[i][1] - 1] != '#':
-                        r_pos[i][1] -= 1
-                string_pos = ','.join([str(r_pos[i]) for i in range(len(fields))])+'L'
-                if string_pos not in configs:
-                    # don't explore this branch further, already explored
-                    rconfigs = configs.copy()
-                    rconfigs.append(string_pos)
-                    res = rec_walk(r_pos, rconfigs, l + 1)
-            if any([fields[i][r_pos[i][0]-1, r_pos[i][1]] != '#' for i in range(len(fields))]):
-                for i in range(len(fields)):
-                    if fields[i][r_pos[i][0] - 1, r_pos[i][1]] != '#':
-                        r_pos[i][0] -= 1
-                string_pos = ','.join([str(r_pos[i]) for i in range(len(fields))])+'U'
-                if string_pos not in configs:
-                    # don't explore this branch further, already explored
-                    rconfigs = configs.copy()
-                    rconfigs.append(string_pos)
-                    res = rec_walk(r_pos, rconfigs, l + 1)
-            # explore next direction
-            return None
-        # ----------------------------------------------------------
-        string_pos = ','.join([str([[1, 1] for _ in range(len(fields))][i]) for i in range(len(fields))])+'U'
+        string_pos = ','.join([str([[1, 1] for _ in range(len(fields))][i]) for i in range(len(fields))])
         con = [string_pos]
-        p = rec_walk([[1, 1] for _ in range(len(fields))], con.copy(), 0)
+        p = rec_walk(r_fields[j].copy(), [[1, 1] for _ in range(len(fields))], con.copy(), 0)
         pass
-    return 0
-
-
-
-
+        print(sw)
+        res_sw[0] = res_sw[0] * sw[0]
+    return res_sw[0]
 
 if __name__ == '__main__':
-    # print(f'Solution to task 10.1 is {run_part1(input_file="aoc_10_input.txt")}')
-    print(f'Solution to task 10.2 is {run_part2(input_file="aoc_10_example.txt")}')
+    print(f'Solution to task 10.1 is {run_part1(input_file="aoc_10_input.txt")}')
+    print(f'Solution to task 10.2 is {run_part2(input_file="aoc_10_input.txt")}')
